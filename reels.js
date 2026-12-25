@@ -244,7 +244,8 @@
     bar,
     caption,
     expiry,
-    sticky = 0,
+    lastAction = 0,
+    lastOutcome = "",
     lastOn = false,
     enabled = false;
   function clear() {
@@ -252,7 +253,8 @@
     host?.remove();
     host = null;
     screen = null;
-    sticky = 0;
+    lastAction = 0;
+    lastOutcome = "";
     clearTimeout(expiry);
   }
   function badge(label, progress = 0) {
@@ -281,18 +283,28 @@
     if (!d.scroll) halt();
     else until = performance.now() + 380;
     if (d.action) {
-      const outcome = act(d.action, v);
-      sticky = performance.now() + 900;
-      badge(outcome, 1);
-    } else if (d.error || performance.now() > sticky) {
+      lastAction = d.action;
+      lastOutcome = act(d.action, v);
+      badge(lastOutcome, 1);
+    } else if (d.held) {
+      const outcome = lastAction === d.count ? lastOutcome : "";
+      const label =
+        outcome && outcome !== labels[d.count]
+          ? outcome
+          : "Change fingers · Fist to repeat";
+      badge(label, 1);
+    } else if (d.scroll) {
       badge(
-        d.error ||
-          d.status ||
-          (d.scroll
-            ? target
-              ? "Scrolling comments"
-              : "Lower hand"
-            : d.count + " · " + labels[d.count]),
+        target
+          ? "Scrolling comments"
+          : lastAction === 3
+            ? lastOutcome
+            : "Hold 3 again",
+        1,
+      );
+    } else {
+      badge(
+        d.error || d.status || d.count + " · " + labels[d.count],
         d.progress || 0,
       );
     }
@@ -307,7 +319,7 @@
     }
   });
   function sync() {
-    const on = Boolean(enabled && reel());
+    const on = Boolean(enabled && document.hasFocus() && reel());
     if (!on) clear();
     if ((on || lastOn) && chrome.runtime?.id)
       chrome.runtime.sendMessage({ type: "presence", on }).catch(clear);
@@ -332,7 +344,8 @@
       sync();
     }
   });
-  window.addEventListener("blur", clear);
+  window.addEventListener("blur", sync);
+  window.addEventListener("focus", sync);
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("pagehide", () => {
     clear();

@@ -52,23 +52,22 @@ export class Hold {
   }
   reset() {
     this.base = null;
-    this.lock = false;
+    this.fired = 0;
     this.rest = null;
     this.last = null;
-    this.scroll = false;
     this.missed = null;
   }
   update(hand, now, delay = 1500) {
-    const { count, pose, center, size } = hand;
+    const { count, center, size } = hand;
     if (this.last !== null && now - this.last > 450) {
       this.base = null;
       this.rest = null;
-      this.scroll = false;
+      if (this.fired === 3) this.fired = 0;
       this.missed = null;
     }
     this.last = now;
     if (!count) {
-      this.scroll = false;
+      if (this.fired === 3) this.fired = 0;
       if (!hand.neutral) {
         this.base = null;
         this.missed = null;
@@ -78,8 +77,8 @@ export class Hold {
       }
       if (hand.neutral) this.rest ??= now;
       else this.rest = null;
-      if (this.rest !== null && now - this.rest >= 350) this.lock = false;
-      return { status: this.lock ? "Lower hand" : hand.why };
+      if (this.rest !== null && now - this.rest >= 350) this.fired = 0;
+      return { status: hand.why };
     }
     this.rest = null;
     if (this.missed !== null) {
@@ -89,23 +88,25 @@ export class Hold {
     }
     const stable =
       this.base &&
-      pose === this.base.pose &&
+      count === this.base.count &&
       Math.hypot(
         center[0] - this.base.center[0],
         center[1] - this.base.center[1],
       ) < Math.max(0.048, this.base.size * 0.82) &&
       Math.abs(size / this.base.size - 1) < 0.55;
-    if (this.lock) {
-      if (!stable || count !== 3) this.scroll = false;
-      return this.scroll
-        ? { count, scroll: true, progress: 1 }
-        : { status: "Lower hand" };
+    // A held command suppresses only that same count. Another count starts
+    // immediately, but it still has to complete its own uninterrupted hold.
+    if (this.fired === 3 && count !== 3) this.fired = 0;
+    if (count === this.fired) {
+      this.base = null;
+      if (count === 3) return { count, scroll: true, progress: 1 };
+      return { count, held: true, progress: 1 };
     }
-    if (!stable) this.base = { pose, center, size, time: now };
+    if (!stable) this.base = { count, center, size, time: now };
     const progress = Math.min(1, Math.max(0, now - this.base.time) / delay);
     if (progress < 1) return { count, progress };
-    this.lock = true;
-    this.scroll = count === 3;
-    return { count, progress, action: count, scroll: this.scroll };
+    this.fired = count;
+    this.base = null;
+    return { count, progress, action: count, scroll: count === 3 };
   }
 }

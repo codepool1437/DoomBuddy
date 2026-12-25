@@ -1,6 +1,6 @@
-# ReelPilot 1.1 • Hands-free Instagram Reels
+# ReelPilot 1.2 • Hands-free Instagram Reels
 
-Updating from 1.0? Close Instagram, replace the contents of your original unpacked ReelPilot folder with the new contents (including all .mjs files), then click Reload at chrome://extensions and reopen Reels. If you install this as a separate folder, disable the old extension first.
+Updating from 1.0 or 1.1? Close Instagram, replace the contents of your original unpacked ReelPilot folder with the new contents (including all .mjs files), then click Reload at chrome://extensions and reopen Reels. If you install this as a separate folder, disable the old extension first.
 
 ## Camera and sensitivity
 Switch on Camera preview in the extension popup to see the mirrored lower-left camera tile with hand landmarks, highlighted fingertips and instant finger count. The preview is off by default. The bar below shows how close you are to triggering a command. Choose a hold time from 0.6 to 2 seconds. Try 0.9 seconds for faster actions. A shorter hold increases accidental gestures. A hand can be anywhere in view, but landmarks still need enough detail. Use a well-lit open background.
@@ -23,7 +23,7 @@ Hold one hand still for the selected time (default 1.5 seconds). The progress ba
 |4|All except thumb|Close comments|
 |5|Open palm with thumb spread|Previous reel in the feed|
 
-Tuck the thumb across the palm for counts 1–4. After a command make a fist or lower your hand for at least half a second until Ready or Show one hand appears. Changing directly from one count to another won't rearm it. Release three fingers to stop the scroll. Close the comments before switching reels. Previous depends on what the Instagram feed still has available.
+Tuck the thumb across the palm for counts 1–4. Switch straight from one count to another without lowering your hand. Each new count starts a fresh hold. For example, go from 1 to 2 to 3 to 4 to 5. To repeat the same command twice, make a fist for half a second and show the gesture again. An unchanged count only fires once. Release three fingers to stop the scroll. Close the comments before switching reels. Previous depends on what the Instagram feed still has available.
 
 ## Privacy
 During setup, a brief local camera check requests permission. In use, camera access is limited to enabled, active Instagram Reels pages (/reels/ or /reel/... with a visible video). A heartbeat stops capture if the active tab disappears. Switching tabs, minimizing or leaving Reels pauses tracking. Camera off can take a few seconds. No microphone, frame storage, external model download or uploads. MediaPipe processes frames inside the extension. When preview is off, only status and gesture data are sent to the page controller. If enabled, local annotated thumbnails are also relayed to the extension overlay inside the active tab. This overlay can be seen in screenshots and screen sharing. No Instagram credentials, cookies or account API are needed. No liking, sending or posting functions.

@@ -57,3 +57,37 @@ assert.equal(
   4,
 );
 console.log("Hold presets and small off-center stability passed");
+// All 20 direct changes, without any neutral frames, at every hold duration.
+for (const delay of [600, 900, 1200, 1500, 2000]) {
+  for (let first = 1; first <= 5; first++)
+    for (let next = 1; next <= 5; next++) {
+      if (first === next) continue;
+      const gate = new Hold();
+      let time = 0;
+      for (const n of [first, next, first]) {
+        for (let elapsed = 0; elapsed < delay; elapsed += 100) {
+          const d = gate.update(hand(n), time, delay);
+          assert.equal(d.action, undefined);
+          assert.ok(!d.scroll);
+          assert.equal(d.progress, elapsed / delay);
+          time += 100;
+        }
+        assert.equal(gate.update(hand(n), time, delay).action, n);
+        time += 100;
+        for (let i = 0; i < 15; i++) {
+          const d = gate.update(hand(n), time, delay);
+          assert.equal(d.action, undefined);
+          assert.equal(Boolean(d.scroll), n === 3);
+          time += 100;
+        }
+      }
+    }
+}
+const twitch = new Hold();
+for (let t = 0; t <= 600; t += 100) twitch.update(hand(1), t, 600);
+twitch.update(hand(2), 700, 600);
+for (let t = 800; t < 2000; t += 100)
+  assert.equal(twitch.update(hand(1), t, 600).action, undefined);
+console.log(
+  "100 direct switching cases, return transitions and accidental repeat checks passed",
+);
