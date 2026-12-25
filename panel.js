@@ -2,7 +2,13 @@ const $ = (id) => document.getElementById(id);
 const setup = location.search === "?setup";
 document.body.classList.toggle("setup", setup);
 async function show() {
-  const { enabled } = await chrome.storage.local.get("enabled");
+  const { enabled, preview, holdMs } = await chrome.storage.local.get([
+    "enabled",
+    "preview",
+    "holdMs",
+  ]);
+  $("preview").checked = !!preview;
+  $("hold").value = String(holdMs || 1500);
   document.body.classList.toggle("active", !!enabled);
   $("state").textContent = enabled
     ? "Controls enabled"
@@ -12,7 +18,7 @@ async function show() {
   $("detail").textContent = enabled
     ? "Switch to Reels to start. Camera pauses when you leave."
     : setup
-      ? "Chrome will ask for camera access. Only finger counts and gesture state leave the local tracker. No recording or uploads."
+      ? "Chrome will ask for camera access. Preview is optional and stays on this device. No recording or uploads."
       : "Only runs in an active Instagram Reels tab.";
   $("enable").textContent = enabled
     ? "Disable controls"
@@ -52,3 +58,8 @@ $("enable").onclick = async () => {
 };
 chrome.storage.onChanged.addListener(show);
 show();
+
+$("preview").onchange = () =>
+  chrome.storage.local.set({ preview: $("preview").checked });
+$("hold").onchange = () =>
+  chrome.storage.local.set({ holdMs: Number($("hold").value) });

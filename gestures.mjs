@@ -1,5 +1,5 @@
-// All lengths in palm units. Avoid using handedness or absolute y coordinates.
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+// Positions and extension are measured relative to the hand, not to screen edges.
+const sub = (a, b) => a.map((n, i) => n - b[i]);
 const len = (a) => Math.hypot(...a);
 const dist = (a, b) => len(sub(a, b));
 const dot = (a, b) => a.reduce((v, n, i) => v + n * b[i], 0);
@@ -9,71 +9,92 @@ export function readHand(result, aspect) {
   if (hands.length !== 1)
     return {
       count: 0,
-      why: hands.length ? "One hand only" : "Show one hand",
+      why: hands.length ? "Show one hand" : "Looking for hand",
       neutral: !hands.length,
     };
-  const p = hands[0].map(({ x, y, z }) => [x * aspect, y, z * aspect]);
+  const p = hands[0].map(({ x, y, z = 0 }) => [x * aspect, y, z * aspect]);
   const size = dist(p[0], p[9]),
     width = dist(p[5], p[17]);
-  if (
-    size < 0.085 ||
-    width < 0.06 ||
-    p.some(([x, y]) => x < 0 || x > aspect || y < 0 || y > 1)
-  )
-    return { count: 0, why: "Center your hand" };
+  if (!(size > 0 && width > 0)) return { count: 0, why: "Looking for hand" };
   const four = [5, 9, 13, 17].map((i) => {
-    const straight = cosine(sub(p[i + 1], p[i]), sub(p[i + 3], p[i + 1]));
-    const reach = dist(p[i + 3], p[0]) / dist(p[i + 1], p[0]);
-    return straight > 0.62 && reach > 1.1
-      ? 1
-      : straight < 0.37 || reach < 1.015
-        ? 0
-        : -1;
+    const tip = p[i + 3],
+      base = p[i],
+      joint = p[i + 1];
+    const straight = cosine(sub(joint, base), sub(tip, joint));
+    const reach = dist(tip, p[0]) / dist(joint, p[0]);
+    const extension =
+      dist(tip, base) /
+      (dist(base, joint) + dist(joint, p[i + 2]) + dist(p[i + 2], tip));
+    // A curled finger can point up in the image. Check the bend and reach together.
+    return Number(
+      (straight > 0.4 && reach > 1.045 && extension > 0.79) ||
+        (straight > 0.12 && reach > 1.14 && extension > 0.84) ||
+        (straight > 0.74 && reach > 1.015 && extension > 0.92),
+    );
   });
-  const thumbAxis = sub(p[5], p[17]);
-  const spread = dot(sub(p[4], p[5]), thumbAxis) / (width * width);
+  const axis = sub(p[5], p[17]);
+  const offset = (k) => dot(sub(p[k], p[5]), axis) / (width * width);
+  const other = four.reduce((a, b) => a + b, 0);
+  // A thumb resting against the side of the index finger is tucked.
   const thumb =
-    spread > 0.28 &&
-    dist(p[4], p[9]) > width * 0.85 &&
-    cosine(sub(p[3], p[2]), sub(p[4], p[3])) > 0.55;
-  if (four.includes(-1)) return { count: 0, why: "Straighten fingers" };
-  const count = four.reduce((a, b) => a + b, 0) + Number(thumb);
-  if (!count) return { count: 0, neutral: true, why: "Ready" };
-  return { count, pose: four.join("") + Number(thumb), center: p[9], size };
+    offset(4) > (other === 4 ? 0.37 : 0.42) &&
+    offset(4) - offset(3) > 0.085 &&
+    dist(p[4], p[9]) > width * 0.83 &&
+    cosine(sub(p[3], p[2]), sub(p[4], p[3])) > 0.26;
+  const fingers = [Number(thumb), ...four];
+  const count = other + Number(thumb);
+  if (!count) return { count: 0, neutral: true, why: "Ready", fingers };
+  return { count, fingers, pose: fingers.join(""), center: p[9], size };
 }
 export class Hold {
+  constructor() {
+    this.reset();
+  }
   reset() {
     this.base = null;
     this.lock = false;
     this.rest = null;
     this.last = null;
     this.scroll = false;
+    this.missed = null;
   }
-  constructor() {
-    this.reset();
-  }
-  update(hand, now) {
+  update(hand, now, delay = 1500) {
     const { count, pose, center, size } = hand;
-    if (this.last != null && now - this.last > 350) {
+    if (this.last !== null && now - this.last > 450) {
       this.base = null;
       this.rest = null;
       this.scroll = false;
+      this.missed = null;
     }
     this.last = now;
     if (!count) {
-      this.base = null;
       this.scroll = false;
+      if (!hand.neutral) {
+        this.base = null;
+        this.missed = null;
+      } else if (this.base) {
+        this.missed ??= now;
+        if (now - this.missed > 160) this.base = null;
+      }
       if (hand.neutral) this.rest ??= now;
       else this.rest = null;
-      if (this.rest !== null && now - this.rest >= 400) this.lock = false;
+      if (this.rest !== null && now - this.rest >= 350) this.lock = false;
       return { status: this.lock ? "Lower hand" : hand.why };
     }
     this.rest = null;
+    if (this.missed !== null) {
+      if (now - this.missed > 190) this.base = null;
+      else if (this.base) this.base.time += now - this.missed;
+      this.missed = null;
+    }
     const stable =
       this.base &&
       pose === this.base.pose &&
-      dist(center, this.base.center) < this.base.size * 0.52 &&
-      Math.abs(size / this.base.size - 1) < 0.32;
+      Math.hypot(
+        center[0] - this.base.center[0],
+        center[1] - this.base.center[1],
+      ) < Math.max(0.048, this.base.size * 0.82) &&
+      Math.abs(size / this.base.size - 1) < 0.55;
     if (this.lock) {
       if (!stable || count !== 3) this.scroll = false;
       return this.scroll
@@ -81,7 +102,7 @@ export class Hold {
         : { status: "Lower hand" };
     }
     if (!stable) this.base = { pose, center, size, time: now };
-    const progress = Math.min(1, (now - this.base.time) / 1500);
+    const progress = Math.min(1, Math.max(0, now - this.base.time) / delay);
     if (progress < 1) return { count, progress };
     this.lock = true;
     this.scroll = count === 3;

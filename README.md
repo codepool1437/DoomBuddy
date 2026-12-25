@@ -1,4 +1,9 @@
-# ReelPilot • Hands-free Instagram Reels
+# ReelPilot 1.1 • Hands-free Instagram Reels
+
+Updating from 1.0? Close Instagram, replace the contents of your original unpacked ReelPilot folder with the new contents (including all .mjs files), then click Reload at chrome://extensions and reopen Reels. If you install this as a separate folder, disable the old extension first.
+
+## Camera and sensitivity
+Switch on Camera preview in the extension popup to see the mirrored lower-left camera tile with hand landmarks, highlighted fingertips and instant finger count. The preview is off by default. The bar below shows how close you are to triggering a command. Choose a hold time from 0.6 to 2 seconds. Try 0.9 seconds for faster actions. A shorter hold increases accidental gestures. A hand can be anywhere in view, but landmarks still need enough detail. Use a well-lit open background.
 
 ## Install on desktop Chrome 116 or newer
 1. Extract the whole ZIP. Keep the ReelPilot folder in a permanent location.
@@ -8,7 +13,7 @@
 5. To stop, disable controls from the icon. The enabled preference persists between browser sessions.
 
 ## Five controls
-Hold one hand still for 1.5 seconds. The progress bar shows the recognized count. Keep your whole hand in view and start with the palm facing the camera in good light.
+Hold one hand still for the selected time (default 1.5 seconds). The progress bar shows the recognized count. Keep your whole hand in view and start with the palm facing the camera in good light.
 
 | Fingers | Suggested pose | Action |
 |---|---|---|
@@ -21,9 +26,9 @@ Hold one hand still for 1.5 seconds. The progress bar shows the recognized count
 Tuck the thumb across the palm for counts 1–4. After a command make a fist or lower your hand for at least half a second until Ready or Show one hand appears. Changing directly from one count to another won't rearm it. Release three fingers to stop the scroll. Close the comments before switching reels. Previous depends on what the Instagram feed still has available.
 
 ## Privacy
-During setup, a brief local camera check requests permission. In use, camera access is limited to enabled, active Instagram Reels pages (/reels/ or /reel/... with a visible video). A heartbeat stops capture if the active tab disappears. Switching tabs, minimizing or leaving Reels pauses tracking. Camera off can take a few seconds. No microphone, frame storage, external model download or uploads. MediaPipe processes frames inside the extension. Only status and gesture data are messaged to the page controller. No Instagram credentials, cookies or account API are needed. No liking, sending or posting functions.
+During setup, a brief local camera check requests permission. In use, camera access is limited to enabled, active Instagram Reels pages (/reels/ or /reel/... with a visible video). A heartbeat stops capture if the active tab disappears. Switching tabs, minimizing or leaving Reels pauses tracking. Camera off can take a few seconds. No microphone, frame storage, external model download or uploads. MediaPipe processes frames inside the extension. When preview is off, only status and gesture data are sent to the page controller. If enabled, local annotated thumbnails are also relayed to the extension overlay inside the active tab. This overlay can be seen in screenshots and screen sharing. No Instagram credentials, cookies or account API are needed. No liking, sending or posting functions.
 
-Permissions: storage for the on/off toggle, offscreen for local capture and inference, Instagram host access to follow navigation and use visible controls. The controller loads on Instagram so in-page navigation from Home to Reels works. WebAssembly is allowed for the packaged model runtime.
+Permissions: storage for local preferences, offscreen for local capture and inference, Instagram host access to follow navigation and use visible controls. The controller loads on Instagram so in-page navigation from Home to Reels works. WebAssembly is allowed for the packaged model runtime.
 
 ## Troubleshooting
 - No badge: refresh Reels after installing, check site access, close the popup and click the Reels page. Toggle controls off and back on. Use desktop Chrome, not mobile.

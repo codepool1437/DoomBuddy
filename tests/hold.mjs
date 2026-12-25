@@ -39,3 +39,21 @@ assert.equal(g.update({ ...hand(2), center: [0, 0, 0] }, 3100).progress, 0);
 console.log(
   "Five poses, hold, release, motion, repeat suppression and timing passed",
 );
+for (const n of [1, 4, 5]) {
+  const pose = hand(n);
+  for (const delay of [600, 900, 1200, 1500, 2000]) {
+    const timer = new Hold();
+    for (let t = 0; t < delay; t += 100)
+      assert.ok(!timer.update(pose, t, delay).action);
+    assert.equal(timer.update(pose, delay, delay).action, n);
+  }
+}
+const edge = hand(4);
+const far = new Hold();
+for (let t = 0; t < 1500; t += 100)
+  far.update({ ...edge, size: 0.04, center: [0.99, 0.08, 0] }, t);
+assert.equal(
+  far.update({ ...edge, size: 0.04, center: [0.99, 0.08, 0] }, 1500).action,
+  4,
+);
+console.log("Hold presets and small off-center stability passed");

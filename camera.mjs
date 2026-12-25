@@ -1,3 +1,8 @@
+import { thumbnail } from "./preview.mjs";
+import { detect, resetSearch } from "./detect.mjs";
+let preview = false,
+  holdMs = 1500,
+  lastPreview = -1000;
 import { HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
 import { Hold, readHand } from "./gestures.mjs";
 const v = document.querySelector("video"),
@@ -18,6 +23,7 @@ function stop() {
   clearTimeout(step);
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
+  resetSearch();
   v.srcObject = null;
   gate.reset();
 }
@@ -51,18 +57,18 @@ async function run() {
           },
           runningMode: "VIDEO",
           numHands: 2,
-          minHandDetectionConfidence: 0.65,
-          minHandPresenceConfidence: 0.65,
-          minTrackingConfidence: 0.6,
+          minHandDetectionConfidence: 0.38,
+          minHandPresenceConfidence: 0.38,
+          minTrackingConfidence: 0.35,
         },
       );
     if (!expires) return;
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        width: { ideal: 640 },
-        height: { ideal: 480 },
-        frameRate: { ideal: 20 },
+        width: { ideal: 960 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 24 },
       },
     });
     if (!expires) return stop();
@@ -84,13 +90,16 @@ function loop() {
     if (v.readyState >= 2 && lastFrame !== v.currentTime) {
       lastFrame = v.currentTime;
       const t = performance.now(),
-        sample = readHand(
-          model.detectForVideo(v, t),
-          v.videoWidth / v.videoHeight,
-        );
-      send(gate.update(sample, t));
+        result = detect(model, v, t);
+      const sample = readHand(result, v.videoWidth / v.videoHeight);
+      const data = gate.update(sample, t, holdMs);
+      if (preview && t - lastPreview >= 90) {
+        data.image = thumbnail(v, result, sample);
+        lastPreview = t;
+      }
+      send(data);
     }
-    step = setTimeout(loop, 65);
+    step = setTimeout(loop, 40);
   } catch (e) {
     fail(e);
   }
@@ -98,7 +107,13 @@ function loop() {
 chrome.runtime.onMessage.addListener((m) => {
   if (m.type === "pause") stop();
   if (m.type === "lease") {
-    if (token !== m.token) {
+    preview = Boolean(m.preview);
+    const delay = [600, 900, 1200, 1500, 2000].includes(m.holdMs)
+      ? m.holdMs
+      : 1500;
+    if (token !== m.token) resetSearch();
+    if (token !== m.token || delay !== holdMs) {
+      holdMs = delay;
       gate.reset();
       token = m.token;
     }

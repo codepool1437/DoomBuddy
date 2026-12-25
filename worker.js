@@ -1,3 +1,5 @@
+let preview = false,
+  holdMs = 1500;
 let owner,
   token,
   creating,
@@ -19,7 +21,8 @@ function pause() {
   }
 }
 function lease() {
-  if (owner != null && Date.now() - last < 2400) send({ type: "lease", token });
+  if (owner != null && Date.now() - last < 2400)
+    send({ type: "lease", token, preview, holdMs });
 }
 async function start(id) {
   if (owner !== id) {
@@ -58,6 +61,7 @@ chrome.runtime.onMessage.addListener((m, s) => {
       fault = m.data.error;
       send({ type: "pause" });
     }
+    if (!preview) delete m.data.image;
     toTab(owner, m.data);
   }
   if (m.type === "presence" && s.tab && s.frameId === 0) {
@@ -69,8 +73,8 @@ chrome.runtime.onMessage.addListener((m, s) => {
     if (!s.tab.active) return;
     const current = revision;
     chrome.storage.local
-      .get("enabled")
-      .then(async ({ enabled }) => {
+      .get(["enabled", "preview", "holdMs"])
+      .then(async ({ enabled, preview: show, holdMs: delay }) => {
         if (!enabled) return;
         const [win, tab] = await Promise.all([
           chrome.windows.get(s.tab.windowId),
@@ -84,12 +88,19 @@ chrome.runtime.onMessage.addListener((m, s) => {
         )
           return;
         if (fault) return toTab(id, { error: fault });
+        preview = !!show;
+        holdMs = delay || 1500;
         await start(id);
       })
       .catch(() => toTab(id, { error: "Retry in ReelPilot" }));
   }
 });
 chrome.storage.onChanged.addListener((c) => {
+  if (c.preview || c.holdMs) {
+    if (c.preview) preview = !!c.preview.newValue;
+    if (c.holdMs) holdMs = c.holdMs.newValue;
+    lease();
+  }
   if (c.enabled || c.retry) {
     fault = null;
     pause();

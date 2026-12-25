@@ -137,3 +137,71 @@ footer {
 .setup #setup {
   display: none;
 }
+.settings {
+  margin-top: 12px;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+}
+select {
+  background: #211e30;
+  color: #dfd2ff;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid #ffffff20;
+  font: inherit;
+}
+input[role="switch"] {
+  appearance: none;
+  border-radius: 16px;
+  background: #484456;
+  cursor: pointer;
+  width: 40px;
+  height: 23px;
+  margin: 0;
+  padding: 3px;
+  transition: 0.2s;
+}
+input[role="switch"]:before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+input[role="switch"]:checked {
+  background: #bcff78;
+}
+input[role="switch"]:checked:before {
+  transform: translateX(17px);
+  background: #141320;
+}
+body:not(.setup) main {
+  padding: 14px 18px;
+}
+body:not(.setup) section {
+  padding: 12px;
+  margin-top: 12px;
+}
+body:not(.setup) .list div {
+  padding: 4px 0;
+}
+body:not(.setup) h3,
+body:not(.setup) footer {
+  margin-top: 12px;
+}
+.settings select {
+  height: 30px;
+  padding: 0 9px;
+  min-width: 76px;
+}
+body:not(.setup) footer {
+  margin: 6px 0 0;
+  padding-top: 9px;
+}

@@ -238,6 +238,8 @@
     frameId = requestAnimationFrame(tick);
     return "Scrolling comments";
   }
+  let screen,
+    preview = false;
   let host,
     bar,
     caption,
@@ -249,6 +251,7 @@
     halt();
     host?.remove();
     host = null;
+    screen = null;
     sticky = 0;
     clearTimeout(expiry);
   }
@@ -258,8 +261,9 @@
       host.style.cssText =
         "position:fixed!important;z-index:2147483647!important;bottom:26px!important;left:24px!important;pointer-events:none!important;";
       const root = host.attachShadow({ mode: "closed" });
-      root.innerHTML =
-        "<style>div{padding:12px 16px;background:#12111af5;color:white;border:1px solid #ffffff20;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0003;min-width:162px}strong{display:block;font:700 10px system-ui;color:#c1ff85;letter-spacing:1.4px;margin-bottom:4px}i{display:block;background:#373445;height:3px;border-radius:5px;margin-top:9px}b{display:block;background:#bcff78;height:100%;transform-origin:left;transition:transform 80ms linear}</style><div><strong>● REELPILOT</strong><span></span><i><b></b></i></div>";
+      root.innerHTML = `<style>div{padding:12px 16px;background:#12111af5;color:white;border:1px solid #ffffff20;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0003;min-width:162px;max-width:236px}strong{display:block;font:700 10px system-ui;color:#c1ff85;letter-spacing:1.4px;margin-bottom:4px}i{display:block;background:#373445;height:3px;border-radius:5px;margin-top:9px}b{display:block;background:#bcff78;height:100%;transform-origin:left;transition:transform 80ms linear}</style><div><strong>● REELPILOT</strong><img hidden alt="Mirrored camera preview" style="width:228px;max-width:42vw;border-radius:10px;margin:4px 0 6px;vertical-align:middle"><br hidden><span></span><i><b></b></i></div>`;
+      screen = root.querySelector("img");
+      screen.nextElementSibling.hidden = true;
       caption = root.querySelector("span");
       bar = root.querySelector("b");
       document.documentElement.append(host);
@@ -292,6 +296,15 @@
         d.progress || 0,
       );
     }
+    if (screen && preview && d.image) {
+      screen.src = d.image;
+      screen.hidden = false;
+      screen.nextElementSibling.hidden = false;
+    }
+    if (screen && d.error) {
+      screen.hidden = true;
+      screen.removeAttribute("src");
+    }
   });
   function sync() {
     const on = Boolean(enabled && reel());
@@ -300,11 +313,20 @@
       chrome.runtime.sendMessage({ type: "presence", on }).catch(clear);
     lastOn = on;
   }
-  chrome.storage.local.get("enabled").then((x) => {
+  chrome.storage.local.get(["enabled", "preview"]).then((x) => {
     enabled = x.enabled;
+    preview = !!x.preview;
     sync();
   });
   chrome.storage.onChanged.addListener((c) => {
+    if (c.preview) {
+      preview = !!c.preview.newValue;
+      if (!preview && screen) {
+        screen.hidden = true;
+        screen.nextElementSibling.hidden = true;
+        screen.removeAttribute("src");
+      }
+    }
     if (c.enabled) {
       enabled = c.enabled.newValue;
       sync();
