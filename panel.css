@@ -1,0 +1,139 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #f5f4ff;
+  background: #0e0e15;
+  font: 14px/1.45 system-ui;
+}
+main {
+  width: 332px;
+  padding: 20px;
+  background: radial-gradient(ellipse 70% 35% at 97% 0, #352856, transparent);
+}
+header,
+footer,
+h3,
+.list div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+small,
+h3 {
+  font: 600 10px monospace;
+  letter-spacing: 1.6px;
+  color: #c8b4ff;
+}
+small {
+  margin-left: auto;
+  border: 1px solid #ffffff22;
+  padding: 4px 7px;
+  border-radius: 6px;
+}
+section {
+  margin-top: 18px;
+  padding: 16px;
+  background: #ffffff08;
+  border: 1px solid #ffffff18;
+  border-radius: 18px;
+}
+.light {
+  float: left;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #888797;
+  margin: 8px 9px 0 0;
+}
+.active .light {
+  background: #bcff71;
+  box-shadow: 0 0 12px #bcff7180;
+}
+h2 {
+  font-size: 16px;
+  margin: 0;
+}
+p {
+  color: #b6b4c4;
+  font-size: 12px;
+  margin: 6px 0 14px;
+}
+button,
+a {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  color: #cbbeff;
+  background: none;
+  padding: 0;
+  border: none;
+}
+#enable {
+  background: #bdff78;
+  color: #151a11;
+  border-radius: 11px;
+  width: 100%;
+  padding: 11px;
+  transition: 0.2s;
+}
+#enable:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.active #enable {
+  background: #333042;
+  color: white;
+}
+h3,
+footer {
+  justify-content: space-between;
+  margin: 22px 0 9px;
+}
+h3 span {
+  font: 12px system-ui;
+  letter-spacing: 0;
+  color: #b6b4c4;
+}
+.list div {
+  padding: 7px 0;
+}
+.list b {
+  background: #282338;
+  color: #d1beff;
+  font: 600 13px monospace;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+i {
+  margin-left: auto;
+  font: 18px system-ui;
+  color: #bfb2de;
+}
+footer {
+  border-top: 1px solid #ffffff18;
+  padding-top: 14px;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.setup {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+.setup main {
+  width: min(440px, 95vw);
+  border: 1px solid #ffffff17;
+  border-radius: 22px;
+  padding: 28px;
+}
+.setup #setup {
+  display: none;
+}

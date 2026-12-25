@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "ReelPilot — Hands-free Reels",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "description": "Navigate Instagram Reels with five hand gestures. Camera frames stay on your device.",
+  "permissions": ["storage", "offscreen"],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://instagram.com/*"
+  ],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_popup": "panel.html", "default_title": "ReelPilot" },
+  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
+      "js": ["reels.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self'"
+  }
+}
