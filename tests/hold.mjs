@@ -91,3 +91,36 @@ for (let t = 800; t < 2000; t += 100)
 console.log(
   "100 direct switching cases, return transitions and accidental repeat checks passed",
 );
+// Exhaust the 31 non-empty combinations of extended fingers.
+for (let mask = 1; mask < 32; mask++) {
+  const fingers = Array.from({ length: 5 }, (_, i) => (mask >> i) & 1);
+  const count = fingers.reduce((a, b) => a + b, 0);
+  const h = { ...hand(count), fingers },
+    timer = new Hold();
+  for (let t = 0; t < 1500; t += 100)
+    assert.equal(timer.update(h, t).action, undefined);
+  assert.equal(timer.update(h, 1500).action, mask === 1 ? "like" : count);
+  assert.equal(timer.update(h, 1600).action, undefined);
+}
+const switcher = new Hold(),
+  thumb = { ...hand(1), fingers: [1, 0, 0, 0, 0] };
+for (let time = 0; time < 1400; time += 100) switcher.update(hand(1), time);
+for (let time = 1400; time < 2900; time += 100)
+  assert.equal(switcher.update(thumb, time).action, undefined);
+assert.equal(switcher.update(thumb, 2900).action, "like");
+for (let time = 3000; time < 4500; time += 100)
+  assert.equal(switcher.update(hand(1), time).action, undefined);
+assert.equal(switcher.update(hand(1), 4500).action, 1);
+console.log("All 31 combinations and index/thumb transitions passed");
+const toggleGate = new Hold();
+const toggles = [];
+for (let t = 0; t < 10800; t += 100) {
+  const pose =
+    t >= 5000 && t < 5800 ? { count: 0, neutral: true, why: "Ready" } : thumb;
+  const d = toggleGate.update(pose, t, 1500);
+  if (d.action) toggles.push(t);
+}
+assert.deepEqual(toggles, [1500, 7300]);
+console.log(
+  "Two deliberate thumb holds separated by a fist trigger exactly two toggles",
+);

@@ -208,8 +208,60 @@
     lastTick = t;
     frameId = requestAnimationFrame(tick);
   }
+  // Only toggle an unambiguous heart belonging to the same reel.
+  let likeStart = null;
+  function likeReel(v) {
+    if (
+      !likeStart ||
+      likeStart.video !== v ||
+      likeStart.src !== v.currentSrc ||
+      likeStart.path !== location.pathname
+    )
+      return "Reel changed · retry";
+    const anchor = commentButton(v);
+    if (!anchor || all("[role=dialog]").some(visible))
+      return "Like unavailable";
+    const options = controls(
+      /^(like|unlike|liked|like reel|unlike reel|पसंद करें|नापसंद करें)$/i,
+    ).filter(
+      (b) =>
+        b.matches("button,[role=button]") &&
+        !b.closest("aside,nav,header,form,[role=dialog]"),
+    );
+    for (let root = anchor.parentElement; root; root = root.parentElement) {
+      const hits = options.filter((b) => root.contains(b));
+      if (!hits.length) continue;
+      if (
+        hits.length !== 1 ||
+        all("video", root)
+          .filter(visible)
+          .some((el) => el !== v)
+      )
+        return "Ambiguous Like button";
+      const b = hits[0];
+      const names = [b, ...all("[aria-label],[title],svg title", b)]
+        .flatMap((el) => [
+          el.getAttribute("aria-label"),
+          el.getAttribute("title"),
+          el.matches("title") ? el.textContent : null,
+        ])
+        .filter(Boolean)
+        .map((x) => x.trim());
+      const liked =
+        names.some((x) => /^(unlike|liked|unlike reel|नापसंद करें)$/i.test(x)) ||
+        b.matches("[aria-pressed=true],[aria-checked=true]");
+      const unliked = names.some((x) => /^(like|like reel|पसंद करें)$/i.test(x));
+      if ((!liked && !unliked) || b.matches(":disabled,[aria-disabled=true]"))
+        return "Heart unavailable";
+      likeStart = null;
+      b.click();
+      return liked ? "♡ Unlike requested" : "♥ Like requested";
+    }
+    return "Like button unavailable";
+  }
   function act(n, v) {
     const panel = comments(v);
+    if (n === "like") return panel ? "Close comments first" : likeReel(v);
     if (n === 1 || n === 5) {
       if (panel) return "Close comments first";
       return navigate(v, n === 1 ? 1 : -1)
@@ -239,7 +291,11 @@
     return "Scrolling comments";
   }
   let screen,
-    preview = false;
+    preview = false,
+    description = true,
+    position = null,
+    observer,
+    drag;
   let host,
     bar,
     caption,
@@ -248,38 +304,126 @@
     lastOutcome = "",
     lastOn = false,
     enabled = false;
-  function clear() {
-    halt();
+  function removeOverlay() {
+    observer?.disconnect();
+    observer = null;
+    drag = null;
     host?.remove();
     host = null;
     screen = null;
+    bar = null;
+    caption = null;
+  }
+  function clear() {
+    halt();
+    removeOverlay();
+    likeStart = null;
     lastAction = 0;
     lastOutcome = "";
     clearTimeout(expiry);
   }
+  const clamp = (n) => Math.min(1, Math.max(0, n));
+  function place() {
+    if (!host) return;
+    const dx = Math.max(0, innerWidth - host.offsetWidth - 16),
+      dy = Math.max(0, innerHeight - host.offsetHeight - 16);
+    const x = position ? clamp(position.x) * dx : Math.min(16, dx);
+    const y = position ? clamp(position.y) * dy : Math.max(0, dy - 18);
+    host.style.setProperty("left", Math.round(x + 8) + "px", "important");
+    host.style.setProperty("top", Math.round(y + 8) + "px", "important");
+  }
+  window.addEventListener("resize", place);
+  function mount() {
+    host = document.createElement("div");
+    host.style.cssText =
+      "all:initial!important;display:block!important;position:fixed!important;z-index:2147483647!important;cursor:grab!important;touch-action:none!important;user-select:none!important;pointer-events:auto!important;";
+    host.title = "Drag to move ReelPilot";
+    const root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `<style>
+    [hidden]{display:none!important}
+    section{background:#12111af5;color:white;border:1px solid #ffffff26;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0004;width:min(248px,calc(100vw - 20px));padding:9px;box-sizing:border-box;pointer-events:none;overflow:hidden}
+    section.solo{padding:3px}
+    section.text{width:min(220px,calc(100vw - 20px))}
+    img{width:100%;display:block;max-height:55vh;object-fit:contain;border-radius:11px}
+    article{padding:3px 5px}
+    img:not([hidden])+article{margin-top:7px}
+    strong{display:flex;justify-content:space-between;font:700 10px system-ui;color:#c1ff85;letter-spacing:1.4px;margin-bottom:4px}
+    em{font:600 12px system-ui;color:#c9b4ff}
+    i{display:block;background:#373445;height:3px;border-radius:5px;margin-top:9px}
+    b{display:block;background:#bcff78;height:100%;transform-origin:left;transition:transform 80ms linear}
+    </style><section><img hidden draggable="false" alt="Mirrored preview"><article><strong>● REELPILOT<em>⠿</em></strong><span></span><i><b></b></i></article></section>`;
+    screen = root.querySelector("img");
+    caption = root.querySelector("span");
+    bar = root.querySelector("b");
+    root.querySelector("article").hidden = !description;
+    root.querySelector("section").className = !description
+      ? "solo"
+      : !preview
+        ? "text"
+        : "";
+    host.onpointerdown = (e) => {
+      if (e.button !== 0 || drag) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = host.getBoundingClientRect();
+      drag = {
+        id: e.pointerId,
+        x: e.clientX - box.left,
+        y: e.clientY - box.top,
+      };
+      host.setPointerCapture(e.pointerId);
+      host.style.setProperty("cursor", "grabbing", "important");
+    };
+    host.onpointermove = (e) => {
+      if (drag?.id !== e.pointerId) return;
+      e.stopPropagation();
+      position = {
+        x: clamp(
+          (e.clientX - drag.x - 8) /
+            Math.max(1, innerWidth - host.offsetWidth - 16),
+        ),
+        y: clamp(
+          (e.clientY - drag.y - 8) /
+            Math.max(1, innerHeight - host.offsetHeight - 16),
+        ),
+      };
+      place();
+    };
+    host.onpointerup =
+      host.onpointercancel =
+      host.onlostpointercapture =
+        (e) => {
+          if (drag?.id !== e.pointerId) return;
+          e.stopPropagation();
+          drag = null;
+          host.style.setProperty("cursor", "grab", "important");
+          if (position) chrome.storage.local.set({ position });
+        };
+    host.onclick = host.ondblclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    document.documentElement.append(host);
+    observer = new ResizeObserver(place);
+    observer.observe(host);
+    place();
+  }
   function badge(label, progress = 0) {
-    if (!host) {
-      host = document.createElement("div");
-      host.style.cssText =
-        "position:fixed!important;z-index:2147483647!important;bottom:26px!important;left:24px!important;pointer-events:none!important;";
-      const root = host.attachShadow({ mode: "closed" });
-      root.innerHTML = `<style>div{padding:12px 16px;background:#12111af5;color:white;border:1px solid #ffffff20;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0003;min-width:162px;max-width:236px}strong{display:block;font:700 10px system-ui;color:#c1ff85;letter-spacing:1.4px;margin-bottom:4px}i{display:block;background:#373445;height:3px;border-radius:5px;margin-top:9px}b{display:block;background:#bcff78;height:100%;transform-origin:left;transition:transform 80ms linear}</style><div><strong>● REELPILOT</strong><img hidden alt="Mirrored camera preview" style="width:228px;max-width:42vw;border-radius:10px;margin:4px 0 6px;vertical-align:middle"><br hidden><span></span><i><b></b></i></div>`;
-      screen = root.querySelector("img");
-      screen.nextElementSibling.hidden = true;
-      caption = root.querySelector("span");
-      bar = root.querySelector("b");
-      document.documentElement.append(host);
-    }
-    caption.textContent = label;
-    bar.style.transform = "scaleX(" + progress + ")";
     clearTimeout(expiry);
     expiry = setTimeout(clear, 4000);
+    if (!description && !preview) return;
+    if (!host) mount();
+    caption.textContent = label;
+    bar.style.transform = "scaleX(" + progress + ")";
   }
   chrome.runtime.onMessage.addListener((m) => {
     if (m.type !== "feedback") return;
     const d = m.data,
       v = enabled && reel();
     if (!v || d.hide || !document.hasFocus()) return clear();
+    if (d.count === "like" && d.progress === 0)
+      likeStart = { video: v, src: v.currentSrc, path: location.pathname };
+    if (d.count !== "like") likeStart = null;
     if (!d.scroll) halt();
     else until = performance.now() + 380;
     if (d.action) {
@@ -304,14 +448,17 @@
       );
     } else {
       badge(
-        d.error || d.status || d.count + " · " + labels[d.count],
+        d.error ||
+          d.status ||
+          (d.count === "like"
+            ? "👍 Toggle like"
+            : d.count + " · " + labels[d.count]),
         d.progress || 0,
       );
     }
     if (screen && preview && d.image) {
       screen.src = d.image;
       screen.hidden = false;
-      screen.nextElementSibling.hidden = false;
     }
     if (screen && d.error) {
       screen.hidden = true;
@@ -325,19 +472,24 @@
       chrome.runtime.sendMessage({ type: "presence", on }).catch(clear);
     lastOn = on;
   }
-  chrome.storage.local.get(["enabled", "preview"]).then((x) => {
-    enabled = x.enabled;
-    preview = !!x.preview;
-    sync();
-  });
+  chrome.storage.local
+    .get(["enabled", "preview", "description", "position"])
+    .then((x) => {
+      enabled = x.enabled;
+      preview = !!x.preview;
+      description = x.description !== false;
+      position = x.position || null;
+      sync();
+    });
   chrome.storage.onChanged.addListener((c) => {
-    if (c.preview) {
-      preview = !!c.preview.newValue;
-      if (!preview && screen) {
-        screen.hidden = true;
-        screen.nextElementSibling.hidden = true;
-        screen.removeAttribute("src");
-      }
+    if (c.preview || c.description) {
+      if (c.preview) preview = !!c.preview.newValue;
+      if (c.description) description = c.description.newValue !== false;
+      removeOverlay();
+    }
+    if (c.position && !drag) {
+      position = c.position.newValue || null;
+      place();
     }
     if (c.enabled) {
       enabled = c.enabled.newValue;

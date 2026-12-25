@@ -205,3 +205,61 @@ body:not(.setup) footer {
   margin: 6px 0 0;
   padding-top: 9px;
 }
+.heading,
+.checks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.heading {
+  color: #c8b4ff;
+  font: 600 10px monospace;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.heading button {
+  font: 12px system-ui;
+  letter-spacing: 0;
+}
+.checks label {
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  background: #ffffff08;
+  border: 1px solid #ffffff16;
+  border-radius: 9px;
+}
+.checks label:has(:checked) {
+  background: #bcff780c;
+  border-color: #bcff7840;
+}
+.checks input {
+  accent-color: #bcff78;
+  margin: 0;
+  width: 15px;
+  height: 15px;
+}
+#tip {
+  margin: 5px 0;
+}
+body:not(.setup) section {
+  padding: 9px 12px;
+  margin-top: 8px;
+}
+body:not(.setup) p {
+  margin: 4px 0 7px;
+}
+body:not(.setup) .list div {
+  padding: 3px 0;
+}
+body:not(.setup) .list b {
+  padding: 3px 8px;
+}
+body:not(.setup) h3 {
+  margin: 7px 0 4px;
+}
+body:not(.setup) #enable {
+  padding: 8px;
+}

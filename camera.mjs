@@ -1,6 +1,7 @@
 import { thumbnail } from "./preview.mjs";
 import { detect, resetSearch } from "./detect.mjs";
-let preview = false,
+let description = true,
+  preview = false,
   holdMs = 1500,
   lastPreview = -1000;
 import { HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
@@ -94,7 +95,7 @@ function loop() {
       const sample = readHand(result, v.videoWidth / v.videoHeight);
       const data = gate.update(sample, t, holdMs);
       if (preview && t - lastPreview >= 90) {
-        data.image = thumbnail(v, result, sample);
+        data.image = thumbnail(v, result, sample, description);
         lastPreview = t;
       }
       send(data);
@@ -108,6 +109,7 @@ chrome.runtime.onMessage.addListener((m) => {
   if (m.type === "pause") stop();
   if (m.type === "lease") {
     preview = Boolean(m.preview);
+    description = m.description !== false;
     const delay = [600, 900, 1200, 1500, 2000].includes(m.holdMs)
       ? m.holdMs
       : 1500;

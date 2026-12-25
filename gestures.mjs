@@ -58,7 +58,8 @@ export class Hold {
     this.missed = null;
   }
   update(hand, now, delay = 1500) {
-    const { count, center, size } = hand;
+    const { center, size } = hand;
+    const count = commandFor(hand);
     if (this.last !== null && now - this.last > 450) {
       this.base = null;
       this.rest = null;
@@ -109,4 +110,13 @@ export class Hold {
     this.base = null;
     return { count, progress, action: count, scroll: count === 3 };
   }
+}
+
+// Only an isolated thumb has special meaning. Other gestures use the count.
+export function commandFor(hand) {
+  return hand.count === 1 &&
+    hand.fingers?.[0] === 1 &&
+    hand.fingers.slice(1).every((n) => n === 0)
+    ? "like"
+    : hand.count;
 }

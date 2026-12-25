@@ -18,9 +18,20 @@
         <button id="enable">Enable controls</button>
       </section>
       <div class="settings">
-        <label
-          >Camera preview<input id="preview" type="checkbox" role="switch"
-        /></label>
+        <div class="heading">
+          OVERLAY <button id="reset">Reset position</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="preview" />Camera</label
+          ><label
+            ><input
+              type="checkbox"
+              id="description"
+              checked
+            />Description</label
+          >
+        </div>
+        <p id="tip">Drag the overlay anywhere on Reels.</p>
         <label
           >Hold time<select id="hold">
             <option value="600">0.6 s</option>
@@ -33,16 +44,16 @@
       </div>
       <h3>GESTURES <span>Switch directly</span></h3>
       <div class="list">
-        <div><b>1</b>Next reel <i>↓</i></div>
+        <div><b>👍</b>Thumb · Like / Unlike <i>♥</i></div>
+        <div><b>1</b>Other finger · Next reel <i>↓</i></div>
         <div><b>2</b>Open comments <i>＋</i></div>
         <div><b>3</b>Scroll comments <i>⇣</i></div>
         <div><b>4</b>Close comments <i>×</i></div>
         <div><b>5</b>Previous reel <i>↑</i></div>
       </div>
       <p>
-        Change finger count for a new action. Make a fist briefly to repeat the
-        same one. For four, fold your thumb in. For five, spread it out. Keep
-        three fingers up to scroll.
+        Any combination works for 2–5. Make a fist briefly to repeat. Keep three
+        fingers up to scroll.
       </p>
       <footer>
         <a

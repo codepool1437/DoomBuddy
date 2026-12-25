@@ -1,4 +1,5 @@
-let preview = false,
+let description = true,
+  preview = false,
   holdMs = 1500;
 let owner,
   token,
@@ -22,7 +23,7 @@ function pause() {
 }
 function lease() {
   if (owner != null && Date.now() - last < 2400)
-    send({ type: "lease", token, preview, holdMs });
+    send({ type: "lease", token, preview, description, holdMs });
 }
 async function start(id) {
   if (owner !== id) {
@@ -73,30 +74,39 @@ chrome.runtime.onMessage.addListener((m, s) => {
     if (!s.tab.active) return;
     const current = revision;
     chrome.storage.local
-      .get(["enabled", "preview", "holdMs"])
-      .then(async ({ enabled, preview: show, holdMs: delay }) => {
-        if (!enabled) return;
-        const [win, tab] = await Promise.all([
-          chrome.windows.get(s.tab.windowId),
-          chrome.tabs.get(id),
-        ]);
-        if (
-          current !== revision ||
-          !win.focused ||
-          !tab.active ||
-          !isReels(tab.url || s.url)
-        )
-          return;
-        if (fault) return toTab(id, { error: fault });
-        preview = !!show;
-        holdMs = delay || 1500;
-        await start(id);
-      })
+      .get(["enabled", "preview", "description", "holdMs"])
+      .then(
+        async ({
+          enabled,
+          preview: show,
+          description: showText,
+          holdMs: delay,
+        }) => {
+          if (!enabled) return;
+          const [win, tab] = await Promise.all([
+            chrome.windows.get(s.tab.windowId),
+            chrome.tabs.get(id),
+          ]);
+          if (
+            current !== revision ||
+            !win.focused ||
+            !tab.active ||
+            !isReels(tab.url || s.url)
+          )
+            return;
+          if (fault) return toTab(id, { error: fault });
+          preview = !!show;
+          description = showText !== false;
+          holdMs = delay || 1500;
+          await start(id);
+        },
+      )
       .catch(() => toTab(id, { error: "Retry in ReelPilot" }));
   }
 });
 chrome.storage.onChanged.addListener((c) => {
-  if (c.preview || c.holdMs) {
+  if (c.preview || c.holdMs || c.description) {
+    if (c.description) description = c.description.newValue !== false;
     if (c.preview) preview = !!c.preview.newValue;
     if (c.holdMs) holdMs = c.holdMs.newValue;
     lease();
