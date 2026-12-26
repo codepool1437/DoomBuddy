@@ -101,7 +101,7 @@ chrome.runtime.onMessage.addListener((m, s) => {
           await start(id);
         },
       )
-      .catch(() => toTab(id, { error: "Retry in ReelPilot" }));
+      .catch(() => toTab(id, { error: "Retry in DoomBuddy" }));
   }
 });
 chrome.storage.onChanged.addListener((c) => {

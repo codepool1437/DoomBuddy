@@ -2,24 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>ReelPilot · Camera setup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DoomBuddy · Camera setup</title>
+    <link rel="icon" href="32.png" />
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
     <main>
       <header>
-        <img src="icon.svg" width="34" height="34" alt="" />ReelPilot
-        <small>LOCAL</small>
+        <img src="icon.svg" width="44" height="44" alt="" />
+        <div>
+          <h1>DoomBuddy</h1>
+          <div>Your doomscrolling companion.</div>
+        </div>
+        <a
+          class="popup"
+          href="https://www.instagram.com/reels/"
+          target="_blank"
+          rel="noopener"
+          >Reels
+          <svg
+            aria-hidden="true"
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path d="M2 10L10 2M2 2H10V10" /></svg
+        ></a>
       </header>
-      <section>
-        <div class="light"></div>
-        <h2 id="state">Camera off</h2>
-        <p id="detail">Only runs in an active Reels tab.</p>
+      <section class="control">
+        <div class="hero"><img alt="" src="icon.svg" /></div>
+        <div>
+          <h2 id="state">Gesture controls</h2>
+          <p id="detail" role="status"></p>
+        </div>
+        <ul>
+          <li>Video is processed on your device.</li>
+          <li>No microphone, recordings or uploads.</li>
+          <li>Tracking pauses when you leave Reels.</li>
+        </ul>
         <button id="enable">Enable controls</button>
+        <a class="launch" href="https://www.instagram.com/reels/"
+          >Open Instagram Reels
+          <svg
+            aria-hidden="true"
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path d="M2 10L10 2M2 2H10V10" /></svg
+        ></a>
       </section>
-      <div class="settings">
+      <div class="popup">
         <div class="heading">
-          OVERLAY <button id="reset">Reset position</button>
+          <h3>Overlay</h3>
+          <button id="reset">↺ Reset position</button>
         </div>
         <div class="checks">
           <label><input type="checkbox" id="preview" />Camera</label
@@ -32,8 +75,8 @@
           >
         </div>
         <p id="tip">Drag the overlay anywhere on Reels.</p>
-        <label
-          >Hold time<select id="hold">
+        <label class="hold"
+          >Gesture hold time<select id="hold">
             <option value="600">0.6 s</option>
             <option value="900">0.9 s</option>
             <option value="1200">1.2 s</option>
@@ -41,28 +84,40 @@
             <option value="2000">2.0 s</option>
           </select></label
         >
+        <div class="heading">
+          <h3>Gesture guide</h3>
+          <small>One hand</small>
+        </div>
+        <div class="grid">
+          <div><b>👍</b>Like / Unlike</div>
+          <div><b>1</b>Next reel</div>
+          <div><b>2</b>Open comments</div>
+          <div><b>3</b>Scroll comments</div>
+          <div><b>4</b>Close comments</div>
+          <div><b>5</b>Previous reel</div>
+        </div>
+        <p>
+          Thumb alone toggles Like. Any other single finger skips.<br />Keep 3
+          up to scroll. Make a fist briefly to repeat.
+        </p>
+        <footer>
+          <small>● &nbsp; On-device processing</small
+          ><button id="setup">
+            Camera setup
+            <svg
+              aria-hidden="true"
+              width="10"
+              height="10"
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M2 10L10 2M2 2H10V10" />
+            </svg>
+          </button>
+        </footer>
       </div>
-      <h3>GESTURES <span>Switch directly</span></h3>
-      <div class="list">
-        <div><b>👍</b>Thumb · Like / Unlike <i>♥</i></div>
-        <div><b>1</b>Other finger · Next reel <i>↓</i></div>
-        <div><b>2</b>Open comments <i>＋</i></div>
-        <div><b>3</b>Scroll comments <i>⇣</i></div>
-        <div><b>4</b>Close comments <i>×</i></div>
-        <div><b>5</b>Previous reel <i>↑</i></div>
-      </div>
-      <p>
-        Any combination works for 2–5. Make a fist briefly to repeat. Keep three
-        fingers up to scroll.
-      </p>
-      <footer>
-        <a
-          href="https://www.instagram.com/reels/"
-          target="_blank"
-          rel="noopener"
-          >Open Reels ↗</a
-        ><button id="setup">Camera setup</button>
-      </footer>
     </main>
     <script src="panel.js"></script>
   </body>

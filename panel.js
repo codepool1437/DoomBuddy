@@ -23,10 +23,12 @@ async function show() {
       ? "Allow camera access"
       : "Controls off";
   $("detail").textContent = enabled
-    ? "Camera pauses when you leave Reels."
+    ? setup
+      ? "Open Reels and hold up one finger to skip your first video."
+      : "Tracking pauses outside Reels."
     : setup
-      ? "Chrome will ask for camera access. Preview is optional and stays on this device. No recording or uploads."
-      : "Only runs in an active Instagram Reels tab.";
+      ? "Allow a brief camera check so DoomBuddy can recognize your hand gestures on Reels."
+      : "Enable to control Instagram Reels with one hand.";
   $("enable").textContent = enabled
     ? "Disable controls"
     : setup
@@ -59,7 +61,7 @@ $("enable").onclick = async () => {
   } catch (e) {
     $("detail").textContent =
       e.name === "NotAllowedError"
-        ? "Allow the camera for ReelPilot in Chrome and in system privacy settings, then retry."
+        ? "Allow the camera for DoomBuddy in Chrome and in system privacy settings, then retry."
         : "Check your webcam and close other camera apps. Then retry.";
   }
 };

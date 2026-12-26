@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "ReelPilot — Hands-free Reels",
-  "version": "1.4.0",
+  "name": "DoomBuddy — Hands-free Reels",
+  "version": "1.5.1",
   "minimum_chrome_version": "116",
   "description": "Navigate Instagram Reels with six hand gestures. Camera frames stay on your device.",
   "permissions": ["storage", "offscreen"],
@@ -10,7 +10,7 @@
     "https://instagram.com/*"
   ],
   "background": { "service_worker": "worker.js" },
-  "action": { "default_popup": "panel.html", "default_title": "ReelPilot" },
+  "action": { "default_popup": "panel.html", "default_title": "DoomBuddy" },
   "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
   "content_scripts": [
     {

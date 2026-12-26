@@ -25,7 +25,7 @@ export function thumbnail(video, result, hand, description = true) {
   for (const landmarks of result.landmarks) {
     const points = landmarks.map((p) => [(1 - p.x) * w, p.y * h]);
     paths.forEach((path, i) => {
-      g.strokeStyle = hand.fingers?.[i] ? "#baff68" : "#bc9aff";
+      g.strokeStyle = hand.fingers?.[i] ? "#ceff39" : "#bc9aff";
       g.beginPath();
       path.forEach((k) => g.lineTo(...points[k]));
       g.stroke();

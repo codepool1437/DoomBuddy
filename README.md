@@ -1,18 +1,22 @@
-# ReelPilot 1.4 • Hands-free Instagram Reels
+# DoomBuddy 1.5.1
 
-Updating from an earlier version? Close Instagram, replace the contents of your original unpacked ReelPilot folder with the new contents (including all .mjs files), then click Reload at chrome://extensions and reopen Reels. If you install this as a separate folder, disable the old extension first.
+*Your doomscrolling companion.*
+
+Control Instagram Reels on desktop with six hand gestures. Version 1.5 introduces a new toolbar icon, popup, camera setup and draggable overlay. Gesture timing, permissions and saved preference keys are unchanged.
+
+Updating from an earlier version? Close Instagram, replace the contents of your original unpacked DoomBuddy folder with the new contents (including all .mjs files), then click Reload at chrome://extensions and reopen Reels. If you install this as a separate folder, disable the old extension first.
 
 ## Camera and sensitivity
 In the popup, Camera shows a mirrored preview with hand landmarks. Description shows the gesture, action feedback and hold progress. Select either, both or neither. New installations show Description only. Hiding both keeps tracking active while controls are enabled. Disable controls to stop camera use.
 
-Drag anywhere on the overlay to move it. ReelPilot remembers its relative position locally. Choose Reset position in the popup to restore the lower-left corner.
+Drag anywhere on the overlay to move it. DoomBuddy remembers its relative position locally. Choose Reset position in the popup to restore the lower-left corner.
 
 Choose a hold time from 0.6 to 2 seconds. Try 0.9 seconds for faster actions. A shorter hold increases accidental gestures. A hand can be anywhere in view, but landmarks still need enough detail. Use a well-lit open background.
 
 ## Install on desktop Chrome 116 or newer
-1. Extract the whole ZIP. Keep the ReelPilot folder in a permanent location.
-2. Open chrome://extensions, enable Developer mode, click Load unpacked and select the ReelPilot folder containing manifest.json.
-3. Pin ReelPilot from the puzzle menu. Click the icon, choose Enable controls and then Allow camera & enable. Approve the camera permission in Chrome. Use a persistent permission if available. Close the setup tab.
+1. Extract the whole ZIP into a folder named DoomBuddy. Keep the folder in a permanent location.
+2. Open chrome://extensions, enable Developer mode, click Load unpacked and select the DoomBuddy folder containing manifest.json.
+3. Pin DoomBuddy from the puzzle menu. Click the icon, choose Enable controls and then Allow camera & enable. Approve the camera permission in Chrome. Use a persistent permission if available. Close the setup tab.
 4. Open https://www.instagram.com/reels/ while signed in. Refresh any Instagram tabs you already had open. The bottom-left badge should appear when a reel is visible. Keep this tab in the foreground.
 5. To stop, disable controls from the icon. The enabled preference persists between browser sessions.
 
@@ -28,7 +32,7 @@ Hold one hand still for the selected time (default 1.5 seconds). The progress ba
 |4|Any four fingers|Close comments|
 |5|Open palm with thumb spread|Previous reel in the feed|
 
-Two through five use the total number of extended fingers, including the thumb. Thumb alone toggles the current reel’s heart. Close comments first. ReelPilot clicks once per hold when it identifies a single Like or Unlike control for the same reel. Check the heart on Instagram for confirmation. Switch straight from one count to another without lowering your hand. Each new count starts a fresh hold. For example, go from 1 to 2 to 3 to 4 to 5. To repeat the same command twice, make a fist for half a second and show the gesture again. An unchanged count only fires once. Release three fingers to stop the scroll. Close the comments before switching reels. Previous depends on what the Instagram feed still has available.
+Two through five use the total number of extended fingers, including the thumb. Thumb alone toggles the current reel’s heart. You can toggle the reel heart or move to the next or previous reel while comments are open. Instagram controls whether comments stay open after navigation. DoomBuddy clicks once per hold when it identifies a single Like or Unlike control for the same reel. Check the heart on Instagram for confirmation. Switch straight from one count to another without lowering your hand. Each new count starts a fresh hold. For example, go from 1 to 2 to 3 to 4 to 5. To repeat the same command twice, make a fist for half a second and show the gesture again. An unchanged count only fires once. Release three fingers to stop the scroll. Previous depends on what the Instagram feed still has available.
 
 ## Privacy
 During setup, a brief local camera check requests permission. In use, camera access is limited to enabled, active Instagram Reels pages (/reels/ or /reel/... with a visible video). A heartbeat stops capture if the active tab disappears. Switching tabs, minimizing or leaving Reels pauses tracking. Camera off can take a few seconds. No microphone, frame storage, external model download or uploads. MediaPipe processes frames inside the extension. When preview is off, only status and gesture data are sent to the page controller. If enabled, local annotated thumbnails are also relayed to the extension overlay inside the active tab. This overlay can be seen in screenshots and screen sharing. No Instagram credentials, cookies or account API are needed. The thumb-only gesture can like or unlike a reel on your signed-in account. There are no messaging or posting functions.
@@ -36,8 +40,8 @@ During setup, a brief local camera check requests permission. In use, camera acc
 Permissions: storage for local preferences, offscreen for local capture and inference, Instagram host access to follow navigation and use visible controls. The controller loads on Instagram so in-page navigation from Home to Reels works. WebAssembly is allowed for the packaged model runtime.
 
 ## Troubleshooting
-- No badge: refresh Reels after installing, check site access, close the popup and click the Reels page. Toggle controls off and back on. Use desktop Chrome, not mobile.
-- Camera errors: check chrome://settings/content/camera and system permissions. Select your webcam, close competing camera applications, disable ReelPilot and run Camera setup again.
+- No badge: enable Description or Camera under Overlay, refresh Reels after installing, check site access, close the popup and click the Reels page. Toggle controls off and back on. Use desktop Chrome, not mobile.
+- Camera errors: check chrome://settings/content/camera and system permissions. Select your webcam, close competing camera applications, disable DoomBuddy and run Camera setup again.
 - Incorrect counts: use one hand, face the palm forward, separate the upright fingers, and keep your wrist visible. Avoid backlighting. Keep still until the bar fills.
 - Instagram can change its markup. English UI is recommended. If the message says a control is unavailable, use the page manually. Comments must be enabled and long enough to scroll. The extension does not use Instagram's private APIs.
 - Developers: after editing files, reload the extension and refresh the Instagram tab. With Node installed, run node tests/hold.mjs for the local gesture tests.

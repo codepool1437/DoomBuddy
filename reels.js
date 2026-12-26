@@ -59,12 +59,12 @@
     }
     return options.sort((a, b) => rank(a) - rank(b))[0];
   }
-  const commentButton = (v) =>
+  const commentButton = (v, panel) =>
     near(
       v,
       controls(
         /^(comment|comments|view comments|open comments|add a comment|टिप्पणी|टिप्पणियाँ)$/i,
-      ),
+      ).filter((b) => !panel?.contains(b) && !b.closest("form,nav,header")),
     );
   function comments(v) {
     const anchors = all(
@@ -123,7 +123,18 @@
       )
       .sort((a, b) => b.clientHeight - a.clientHeight)[0];
   }
-  function navigate(v, dir) {
+  // Ignore controls inside comments. Some layouts wrap the whole reel in a dialog.
+  function belongsToFeed(el, v, panel) {
+    if (panel?.contains(el) || el.closest("nav,header,form")) return false;
+    const dialog = el.closest('[role="dialog"]');
+    return !dialog || dialog.contains(v);
+  }
+  function blocked(v, panel) {
+    return all('[role="dialog"]').some(
+      (d) => visible(d) && !d.contains(v) && !(panel && d.contains(panel)),
+    );
+  }
+  function navigate(v, dir, panel) {
     const next = dir === 1;
     const btn = near(
       v,
@@ -131,9 +142,13 @@
         next
           ? /^(next|next reel|go to next reel|down|arrow down|अगला)$/i
           : /^(previous|previous reel|go to previous reel|up|arrow up|पिछला)$/i,
+      ).filter(
+        (b) =>
+          belongsToFeed(b, v, panel) &&
+          !b.matches(":disabled,[aria-disabled=true]"),
       ),
     );
-    if (btn && !btn.closest("nav,header,[role=dialog]")) {
+    if (btn) {
       btn.click();
       return true;
     }
@@ -143,6 +158,7 @@
       .filter(
         (e) =>
           e !== v &&
+          belongsToFeed(e, v, panel) &&
           e.clientHeight > 100 &&
           delta(e) > r.height * 0.5 &&
           Math.abs(e.getBoundingClientRect().left - r.left) < r.width * 0.6,
@@ -210,7 +226,7 @@
   }
   // Only toggle an unambiguous heart belonging to the same reel.
   let likeStart = null;
-  function likeReel(v) {
+  function likeReel(v, panel) {
     if (
       !likeStart ||
       likeStart.video !== v ||
@@ -218,15 +234,15 @@
       likeStart.path !== location.pathname
     )
       return "Reel changed · retry";
-    const anchor = commentButton(v);
-    if (!anchor || all("[role=dialog]").some(visible))
-      return "Like unavailable";
+    const anchor = commentButton(v, panel) || (panel && v);
+    if (!anchor) return "Like unavailable";
     const options = controls(
       /^(like|unlike|liked|like reel|unlike reel|पसंद करें|नापसंद करें)$/i,
     ).filter(
       (b) =>
         b.matches("button,[role=button]") &&
-        !b.closest("aside,nav,header,form,[role=dialog]"),
+        belongsToFeed(b, v, panel) &&
+        !b.closest("aside,[role=comment]"),
     );
     for (let root = anchor.parentElement; root; root = root.parentElement) {
       const hits = options.filter((b) => root.contains(b));
@@ -261,10 +277,11 @@
   }
   function act(n, v) {
     const panel = comments(v);
-    if (n === "like") return panel ? "Close comments first" : likeReel(v);
+    if ((n === "like" || n === 1 || n === 5) && blocked(v, panel))
+      return "Close the other dialog first";
+    if (n === "like") return likeReel(v, panel);
     if (n === 1 || n === 5) {
-      if (panel) return "Close comments first";
-      return navigate(v, n === 1 ? 1 : -1)
+      return navigate(v, n === 1 ? 1 : -1, panel)
         ? labels[n]
         : "No navigation control";
     }
@@ -337,21 +354,25 @@
     host = document.createElement("div");
     host.style.cssText =
       "all:initial!important;display:block!important;position:fixed!important;z-index:2147483647!important;cursor:grab!important;touch-action:none!important;user-select:none!important;pointer-events:auto!important;";
-    host.title = "Drag to move ReelPilot";
+    host.title = "Drag to move DoomBuddy";
     const root = host.attachShadow({ mode: "closed" });
     root.innerHTML = `<style>
     [hidden]{display:none!important}
-    section{background:#12111af5;color:white;border:1px solid #ffffff26;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0004;width:min(248px,calc(100vw - 20px));padding:9px;box-sizing:border-box;pointer-events:none;overflow:hidden}
+    section{background:linear-gradient(120deg,#28173bfa,#130f1cfb);color:white;border:1px solid #8854b9aa;border-radius:15px;font:600 13px system-ui;box-shadow:0 6px 28px #0004;width:min(248px,calc(100vw - 20px));padding:9px;box-sizing:border-box;pointer-events:none;overflow:hidden}
     section.solo{padding:3px}
     section.text{width:min(220px,calc(100vw - 20px))}
     img{width:100%;display:block;max-height:55vh;object-fit:contain;border-radius:11px}
     article{padding:3px 5px}
     img:not([hidden])+article{margin-top:7px}
-    strong{display:flex;justify-content:space-between;font:700 10px system-ui;color:#c1ff85;letter-spacing:1.4px;margin-bottom:4px}
-    em{font:600 12px system-ui;color:#c9b4ff}
-    i{display:block;background:#373445;height:3px;border-radius:5px;margin-top:9px}
-    b{display:block;background:#bcff78;height:100%;transform-origin:left;transition:transform 80ms linear}
-    </style><section><img hidden draggable="false" alt="Mirrored preview"><article><strong>● REELPILOT<em>⠿</em></strong><span></span><i><b></b></i></article></section>`;
+    strong{display:flex;align-items:center;gap:5px;font:800 13px system-ui;color:white;letter-spacing:-.4px;margin-bottom:7px}
+    span{color:#e5d4ff;font:600 12px system-ui}em{margin-left:auto;font:600 12px system-ui;color:#c9b4ff}
+    i{display:block;background:#373445;height:4px;border-radius:5px;margin-top:9px}
+    b{display:block;background:linear-gradient(90deg,#a228ff,#ceff39);height:100%;transform-origin:left;transition:transform 80ms linear}
+    </style><section><img hidden draggable="false" alt="Mirrored preview"><article><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="20" height="20">
+<path fill="#a228ff" fill-rule="evenodd" d="M21 125V42Q12 23 32 3Q31 19 41 24H64Q78 24 88 28Q99 20 97 3Q118 23 106 44C129 82 105 125 65 125ZM44 46V103H64C102 103 102 46 64 46Z"/>
+<path fill="#ceff39" d="M52 60Q52 55 57 58L80 72Q84 75 80 78L57 92Q52 95 52 90Z"/>
+</svg>
+DoomBuddy<em>⠿</em></strong><span></span><i><b></b></i></article></section>`;
     screen = root.querySelector("img");
     caption = root.querySelector("span");
     bar = root.querySelector("b");
