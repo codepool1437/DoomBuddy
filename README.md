@@ -95,6 +95,8 @@ To update an unpacked installation, replace the files in the same folder, click 
 
 ## Contributing
 
+See the [contribution guide](CONTRIBUTING.md) for the pull request process, testing checklist and contribution terms.
+
 [Report a bug or suggest a feature](https://github.com/codepool1437/DoomBuddy/issues). Include your browser version, Instagram interface language, hold time and steps to reproduce. Keep faces, usernames and private comments out of screenshots.
 
 For code changes, open an issue to discuss the idea first. Run the gesture tests from the repository root with Node.js installed.
@@ -104,6 +106,10 @@ node tests/hold.mjs
 ```
 
 The [test suite](tests/hold.mjs) checks all 31 nonempty finger combinations, direct switching, hold timing and repeat suppression. For UI changes, also test with comments open and closed and confirm that leaving Reels pauses tracking.
+
+## License
+
+DoomBuddy is source-available for personal, noncommercial use under the [DoomBuddy Personal Use and Contribution License](LICENSE). You can inspect the code, modify it privately and contribute through GitHub. Share the official repository link. Separate permission is required to redistribute builds or publish a modified extension outside the permitted contribution workflow. Third-party components retain their own licenses.
 
 ## Credits
 
