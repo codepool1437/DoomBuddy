@@ -1,0 +1,57 @@
+DoomBuddy Personal Use and Contribution License 1.0
+Copyright (c) 2026 Jaydip Chavan and respective contributors, where applicable.
+
+1. Scope
+
+These terms cover original source code, documentation and artwork in this
+distribution of DoomBuddy to the extent the rights holders can license them.
+Third-party materials, including the components under vendor/, remain subject
+to their own terms. See vendor/LICENSE.txt and the notices in those components.
+Nothing here limits rights provided by applicable law, those third-party
+licenses or GitHub's Terms of Service, including applicable public fork rights.
+
+2. Permission
+
+Subject to these terms, the rights holders grant you a worldwide, nonexclusive,
+royalty-free license to read and study the covered materials, download and
+install DoomBuddy, and run and modify it privately for your own personal,
+noncommercial use. You may demonstrate DoomBuddy without distributing copies,
+including in a classroom, review or job interview. You may link to the official
+repository at https://github.com/codepool1437/DoomBuddy.
+
+You may also copy, modify, test and share proposed changes through GitHub forks
+and pull requests for the purpose of contributing to the official project.
+Keep the license and applicable notices with your copies. Clearly identify any
+changes you share and make clear that your fork is unofficial.
+
+3. Limits
+
+Except as allowed above, this license grants no permission to redistribute
+original or modified copies, offer a hosted version to others, sell or
+sublicense the covered materials, use them commercially, or publish a version
+in an extension store, app store or other distribution channel. Renaming or
+improving a copy does not expand these permissions. No rights to use the name
+or logo to brand a separate product or suggest endorsement are granted.
+
+For permission beyond these terms, contact Jaydip Chavan through the official
+repository before proceeding. Other rights holders' permission may be needed.
+
+4. Contributions
+
+By intentionally submitting a contribution for inclusion in the official
+project under these terms, you confirm you have authority to grant the
+following rights. You retain ownership of your contribution. You license it to
+recipients under this license and additionally grant Jaydip Chavan a perpetual,
+irrevocable, worldwide, royalty-free, nonexclusive right to use, reproduce,
+adapt, publicly display and distribute it as part of DoomBuddy and its updates,
+including through official browser and app stores, and to sublicense it as
+needed for those channels and end-user use under these terms. This additional
+grant does not transfer ownership or authorize sale of your contribution as
+a standalone product. Identify third-party material and its license separately.
+
+5. Warranty and liability
+
+The covered materials are provided as is, without warranties of any kind.
+To the extent permitted by applicable law, the rights holders are not liable
+for damages arising from use of these materials. You are responsible for
+reviewing actions performed on your signed-in account.
