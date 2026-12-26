@@ -62,6 +62,8 @@ Click **Disable controls** to stop tracking. Closing the popup or hiding the pre
 
 ## Privacy
 
+Read the [full privacy policy](PRIVACY.md) for camera use, local storage and data removal. For a sensitive issue, follow the [private reporting instructions](SECURITY.md).
+
 DoomBuddy requests a brief camera check during setup. When enabled, it tracks gestures on an active Instagram Reels page with a visible video. Switching tabs, minimizing the window or leaving Reels pauses capture. The camera indicator may take a few seconds to turn off.
 
 DoomBuddy processes frames on your device. It does not request microphone access, record video or upload camera frames. If you enable the preview, annotated images appear in the active tab and can be visible during screen sharing.
@@ -97,7 +99,7 @@ To update an unpacked installation, replace the files in the same folder, click 
 
 See the [contribution guide](CONTRIBUTING.md) for the pull request process, testing checklist and contribution terms.
 
-[Report a bug or suggest a feature](https://github.com/codepool1437/DoomBuddy/issues). Include your browser version, Instagram interface language, hold time and steps to reproduce. Keep faces, usernames and private comments out of screenshots.
+For security issues, see [SECURITY.md](SECURITY.md). For other feedback, [report a bug or suggest a feature](https://github.com/codepool1437/DoomBuddy/issues). Include your browser version, Instagram interface language, hold time and steps to reproduce. Keep faces, usernames and private comments out of screenshots.
 
 For code changes, open an issue to discuss the idea first. Run the gesture tests from the repository root with Node.js installed.
 
